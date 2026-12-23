@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Speak App Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#3730A3" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <!-- Speech bubble base -->
+  <path
+    d="M128 144C128 117.49 149.49 96 176 96H336C362.51 96 384 117.49 384 144V280C384 306.51 362.51 328 336 328H236L164 388C155.2 395.33 142 389.08 142 377.6V328H176C149.49 328 128 306.51 128 280V144Z"
+    fill="#FFFFFF"
+    fill-opacity="0.96"
+  />
+  <!-- Sound wave bars inside speech bubble -->
+  <rect x="192" y="190" width="24" height="44" rx="12" fill="#4F46E5" />
+  <rect x="244" y="156" width="24" height="112" rx="12" fill="#4F46E5" />
+  <rect x="296" y="176" width="24" height="72" rx="12" fill="#10B981" />
+  <!-- Subtle confirmation dot -->
+  <circle cx="384" cy="374" r="24" fill="#10B981" />
+</svg>

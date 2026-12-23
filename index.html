@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Speak口說 — 專為多益 TOEIC 600 (B1) 學習者設計的行動優先英文口說練習 PWA：逐句跟讀標色、AI 情境角色扮演、智慧弱點複習。" />
+  <meta name="theme-color" content="#4F46E5" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Speak" />
+  <title>Speak口說 — TOEIC 600 行動口說練習</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部簡潔標題列 -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="Speak 圖示" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <h1 class="brand-title">Speak口說</h1>
+          <span class="brand-badge">TOEIC 600 · B1</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="streak-pill" id="header-streak" title="連續練習天數" aria-label="連續練習天數">
+          <span class="streak-icon" aria-hidden="true">🔥</span>
+          <span id="streak-count">0</span>
+          <span class="streak-unit">天</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="quick-theme-btn"
+          aria-label="切換深色或護眼淺色模式"
+          title="切換主題"
+        >
+          <span id="quick-theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="app-main">
+      <!-- ==================== 1. 逐句跟讀頁 ==================== -->
+      <section class="view active" id="view-shadow" aria-label="逐句跟讀練習">
+        <!-- 五大情境橫向切換列 -->
+        <div class="scenario-strip" id="shadow-scenario-strip" role="tablist" aria-label="情境主題"></div>
+
+        <!-- 弱點重新挑戰模式提示條（平時隱藏） -->
+        <div class="challenge-banner hidden" id="custom-challenge-banner">
+          <div class="challenge-banner-text">
+            <span class="challenge-tag">弱點複習挑戰</span>
+            <span id="custom-challenge-label">正在練習收藏句型</span>
+          </div>
+          <button type="button" class="text-btn" id="exit-challenge-btn">返回主題</button>
+        </div>
+
+        <!-- 核心句卡 -->
+        <article class="card practice-card">
+          <div class="card-meta-row">
+            <span class="scenario-pill" id="shadow-scenario-pill">✈️ 機場與海關</span>
+            <div class="sentence-nav-mini">
+              <button type="button" class="mini-nav-btn" id="prev-sentence-btn" aria-label="上一句">‹</button>
+              <span class="progress-text" id="shadow-progress">1 / 6</span>
+              <button type="button" class="mini-nav-btn" id="next-sentence-mini-btn" aria-label="下一句">›</button>
+            </div>
+          </div>
+
+          <!-- 英文目標句（辨識後逐字標綠／灰，點灰色字單獨發音） -->
+          <div class="sentence-stage">
+            <div class="sentence-words" id="shadow-sentence" aria-live="polite"></div>
+            <p class="sentence-zh" id="shadow-zh"></p>
+          </div>
+
+          <!-- 連音／重音小提示 -->
+          <div class="tip-box">
+            <span class="tip-label">連音重音</span>
+            <p class="tip-content" id="shadow-tip"></p>
+          </div>
+
+          <!-- 精簡詞彙筆記 -->
+          <div class="vocab-list" id="shadow-vocab"></div>
+
+          <!-- 跟讀比對結果回饋區 -->
+          <div class="result-panel hidden" id="shadow-result" aria-live="polite">
+            <div class="result-header">
+              <span class="score-badge" id="shadow-score-badge">100% 達標</span>
+              <span class="result-hint" id="shadow-tap-hint">點灰色單字可單獨聽發音</span>
+            </div>
+            <p class="transcript-line">
+              <span class="transcript-label">辨識結果：</span>
+              <span id="shadow-transcript"></span>
+            </p>
+          </div>
+        </article>
+
+        <!-- 拇指區單手控制面板 -->
+        <div class="control-dock">
+          <!-- 語速切換 -->
+          <div class="speed-bar" role="group" aria-label="示範語速切換">
+            <span class="speed-label">語速</span>
+            <div class="segmented-control" id="shadow-speed-control">
+              <button type="button" class="seg-btn" data-speed="0.7">0.7x 慢速</button>
+              <button type="button" class="seg-btn active" data-speed="0.85">0.85x 預設</button>
+              <button type="button" class="seg-btn" data-speed="1">1.0x 常速</button>
+            </div>
+          </div>
+
+          <!-- 大型主控按鈕（單手通勤友好） -->
+          <div class="primary-actions">
+            <button type="button" class="btn btn-secondary btn-lg" id="play-demo-btn">
+              <span class="btn-icon" aria-hidden="true">🔊</span>
+              <span>聽示範</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-lg btn-mic" id="record-shadow-btn">
+              <span class="mic-dot" aria-hidden="true"></span>
+              <span class="btn-icon" aria-hidden="true">🎙️</span>
+              <span id="record-shadow-label">開始跟讀</span>
+            </button>
+          </div>
+
+          <!-- 次要操作列：再試一次 / 下一句 -->
+          <div class="secondary-actions">
+            <button type="button" class="btn btn-ghost" id="retry-shadow-btn">↻ 再試一次</button>
+            <button type="button" class="btn btn-ghost" id="next-sentence-btn">下一句 →</button>
+          </div>
+
+          <!-- 無麥克風／通勤靜音模式備援（預設摺疊，不佔空間） -->
+          <details class="manual-fallback" id="manual-fallback-details">
+            <summary>通勤不方便開口？用文字模擬比對測試</summary>
+            <div class="manual-fallback-body">
+              <input
+                type="text"
+                id="manual-shadow-input"
+                class="text-input"
+                placeholder="輸入你唸出的英文句子測試標色..."
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-secondary btn-sm" id="manual-shadow-submit">比對</button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== 2. AI 角色扮演頁 ==================== -->
+      <section class="view" id="view-roleplay" aria-label="AI 情境角色扮演">
+        <!-- 情境與角色選擇列 -->
+        <div class="card roleplay-setup">
+          <div class="setup-row">
+            <label class="field-group" for="rp-scenario-select">
+              <span class="field-label">情境主題</span>
+              <select id="rp-scenario-select" class="select-input"></select>
+            </label>
+            <label class="field-group" for="rp-role-select">
+              <span class="field-label">AI 對話角色</span>
+              <select id="rp-role-select" class="select-input"></select>
+            </label>
+          </div>
+          <div class="setup-footer">
+            <p class="setting-desc" id="rp-setting-desc"></p>
+            <button type="button" class="btn btn-ghost btn-sm" id="rp-reset-btn">↻ 重新對話</button>
+          </div>
+        </div>
+
+        <!-- 未填入 API Key 親切引導卡片 -->
+        <div class="card notice-card hidden" id="rp-apikey-notice">
+          <div class="notice-body">
+            <h2 class="notice-title">先設定 Gemini API Key 即可開啟 AI 陪練</h2>
+            <p class="notice-text">
+              你的金鑰只會儲存在本機瀏覽器，不會上傳至任何第三方伺服器。前往設定頁貼上免費金鑰即可開始自由對話！
+            </p>
+            <div class="notice-actions">
+              <button type="button" class="btn btn-primary" id="goto-settings-key-btn">前往設定填入 API Key</button>
+              <button type="button" class="btn btn-secondary" id="rp-demo-preview-btn">先看回饋示範</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 對話串區域 -->
+        <div class="chat-feed" id="chat-messages" aria-live="polite"></div>
+
+        <!-- 靈感小提示（可點選直接填入輸入框） -->
+        <div class="quick-hints-bar" id="rp-quick-hints"></div>
+
+        <!-- 底部語音＋文字輸入列 -->
+        <form class="chat-composer" id="roleplay-form">
+          <button
+            type="button"
+            class="composer-mic-btn"
+            id="roleplay-mic-btn"
+            aria-label="語音輸入英文"
+            title="語音說英文"
+          >
+            <span id="roleplay-mic-icon" aria-hidden="true">🎙️</span>
+          </button>
+          <input
+            type="text"
+            id="roleplay-input"
+            class="composer-input"
+            placeholder="說英文或手動輸入回覆..."
+            autocomplete="off"
+          />
+          <button type="submit" class="composer-send-btn" id="roleplay-send-btn" aria-label="送出訊息">
+            送出
+          </button>
+        </form>
+      </section>
+
+      <!-- ==================== 3. 智慧弱點複習本 ==================== -->
+      <section class="view" id="view-review" aria-label="智慧弱點複習本">
+        <!-- 精簡統計摘要 -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-value" id="stat-streak">0</span>
+            <span class="stat-label">連續天數</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-practiced">0</span>
+            <span class="stat-label">累計跟讀</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-weak-total">0</span>
+            <span class="stat-label">待加強項</span>
+          </div>
+        </div>
+
+        <!-- 分類切換：發音弱點單字 / 收藏優化句型 -->
+        <div class="review-toolbar">
+          <div class="segmented-control" id="review-type-tabs" role="tablist">
+            <button type="button" class="seg-btn active" data-review-type="words" role="tab" aria-selected="true">
+              發音弱點字 (<span id="count-weak-words">0</span>)
+            </button>
+            <button type="button" class="seg-btn" data-review-type="cards" role="tab" aria-selected="false">
+              收藏優化句 (<span id="count-saved-cards">0</span>)
+            </button>
+          </div>
+          <div class="filter-pills" id="review-status-filter">
+            <button type="button" class="pill-filter active" data-filter="active">待加強</button>
+            <button type="button" class="pill-filter" data-filter="mastered">已熟練</button>
+          </div>
+        </div>
+
+        <!-- 複習清單容器 -->
+        <div class="review-list" id="review-list"></div>
+      </section>
+
+      <!-- ==================== 4. 設定與維護頁 ==================== -->
+      <section class="view" id="view-settings" aria-label="設定與安全維護">
+        <!-- Gemini API Key 設定 -->
+        <section class="card settings-card">
+          <div class="settings-card-head">
+            <h2 class="section-title">Gemini API 金鑰設定</h2>
+            <span class="status-pill" id="api-key-status">尚未設定</span>
+          </div>
+
+          <label class="field-group" for="settings-api-key">
+            <span class="field-label">Google AI Studio API Key</span>
+            <div class="input-with-action">
+              <input
+                type="password"
+                id="settings-api-key"
+                class="text-input"
+                placeholder="貼上你的 Gemini API Key（AIza...）"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="btn btn-ghost btn-sm" id="toggle-key-visibility-btn">顯示</button>
+            </div>
+          </label>
+
+          <label class="field-group" for="settings-gemini-model">
+            <span class="field-label">對話模型</span>
+            <select id="settings-gemini-model" class="select-input">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（預設・快速自然）</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash（備選）</option>
+            </select>
+          </label>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="save-api-key-btn">儲存金鑰</button>
+            <button type="button" class="btn btn-ghost" id="clear-api-key-btn">清除金鑰</button>
+          </div>
+
+          <div class="security-note">
+            <strong>安全提醒：</strong>本專案程式碼絕不硬編碼任何 API Key，金鑰僅儲存在你裝置的瀏覽器
+            <code>localStorage</code>。強烈建議前往 Google AI Studio／Google Cloud Console 為金鑰設定
+            <strong>HTTP Referrer 網域限制</strong>（例如 <code>https://xin-77777.github.io/*</code>），確保金鑰專屬於你的網址。
+          </div>
+        </section>
+
+        <!-- 外觀與語音偏好 -->
+        <section class="card settings-card">
+          <h2 class="section-title">顯示與語音偏好</h2>
+
+          <div class="pref-row">
+            <div>
+              <p class="pref-title">介面主題模式</p>
+              <p class="pref-sub">通勤長時間閱讀推薦「護眼淺色」，夜間可切換「深色模式」</p>
+            </div>
+            <div class="segmented-control compact" id="settings-theme-control">
+              <button type="button" class="seg-btn active" data-theme-choice="light">☀️ 淺色</button>
+              <button type="button" class="seg-btn" data-theme-choice="dark">🌙 深色</button>
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <p class="pref-title">預設示範語速</p>
+              <p class="pref-sub">TOEIC 600 跟讀預設為 0.85x，幫助聽清楚連音細節</p>
+            </div>
+            <div class="segmented-control compact" id="settings-speed-control">
+              <button type="button" class="seg-btn" data-default-speed="0.7">0.7x</button>
+              <button type="button" class="seg-btn active" data-default-speed="0.85">0.85x</button>
+              <button type="button" class="seg-btn" data-default-speed="1">1.0x</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- JSON 學習紀錄備份 -->
+        <section class="card settings-card">
+          <h2 class="section-title">學習紀錄備份（離線 JSON）</h2>
+          <p class="pref-sub">
+            包含連續天數、弱點單字、收藏優化句型與偏好設定。為確保安全，匯出檔<strong>不包含</strong>你的 API Key。
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="export-json-btn">⬇ 匯出 JSON 備份</button>
+            <button type="button" class="btn btn-secondary" id="import-json-trigger-btn">⬆ 匯入 JSON 還原</button>
+            <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
+          </div>
+        </section>
+
+        <!-- 無痛更新與快取維護 -->
+        <section class="card settings-card">
+          <div class="settings-card-head">
+            <h2 class="section-title">無痛更新與介面快取</h2>
+            <span class="version-tag">v1.0.0</span>
+          </div>
+          <p class="pref-sub">
+            當 GitHub Pages 更新了新版題庫或介面樣式時，可點此強制清除 Service Worker 靜態快取並重新載入，完整保留你的學習紀錄與 API Key。
+          </p>
+          <button type="button" class="btn btn-outline-primary btn-block" id="clear-cache-btn">
+            🔄 清除介面快取並重新載入（保留學習紀錄與 API Key）
+          </button>
+        </section>
+      </section>
+    </main>
+
+    <!-- 底部單手拇指區導覽列 -->
+    <nav class="bottom-nav" aria-label="主導覽列">
+      <button type="button" class="nav-item active" data-tab="shadow" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🎧</span>
+        <span class="nav-label">跟讀</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="roleplay">
+        <span class="nav-icon" aria-hidden="true">💬</span>
+        <span class="nav-label">AI 對話</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="review">
+        <span class="nav-icon-wrap">
+          <span class="nav-icon" aria-hidden="true">📌</span>
+          <span class="nav-badge hidden" id="nav-review-badge">0</span>
+        </span>
+        <span class="nav-label">弱點本</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span class="nav-label">設定</span>
+      </button>
+    </nav>
+
+    <!-- 輕量提示吐司 -->
+    <div class="toast hidden" id="app-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
